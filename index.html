@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kirtan Map</title>
+<meta name="description" content="Find kirtans near you: studios, temples and home gatherings, on a map, closest first. / Trouve un kirtan près de chez toi.">
+<meta name="theme-color" content="#F5F4F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14121C" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23C26A00'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 id="siteName">Kirtan <span>Map</span></h1>
+      <p class="tag" data-i18n="tagline"></p>
+    </div>
+    <div class="top-right">
+      <nav role="tablist" aria-label="Sections">
+        <button role="tab" data-tab="find" aria-selected="true" data-i18n="tab_find"></button>
+        <button role="tab" data-tab="host" aria-selected="false" data-i18n="tab_host"></button>
+        <button role="tab" data-tab="admin" aria-selected="false" id="tabAdmin" hidden><span data-i18n="tab_admin"></span> <span class="count" id="qcount" hidden>0</span></button>
+      </nav>
+      <button class="lang" id="langBtn" type="button" aria-label="Français / English">FR</button>
+    </div>
+  </header>
+
+  <div class="banner" id="demoBanner" hidden data-i18n="demo"></div>
+
+  <!-- FIND -->
+  <section id="view-find">
+    <div class="controls">
+      <div class="field grow">
+        <span class="lbl" data-i18n="near"></span>
+        <div class="near-row">
+          <button class="btn ghost" id="locBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg><span data-i18n="use_location"></span></button>
+          <form id="placeForm" class="place-form">
+            <input id="placeInput" type="search" autocomplete="off" data-i18n-ph="search_place">
+            <button class="btn ghost" type="submit" data-i18n="go"></button>
+          </form>
+        </div>
+        <p class="note" id="nearLabel" role="status"></p>
+      </div>
+      <div class="field">
+        <span class="lbl" data-i18n="when"></span>
+        <div class="chips" id="whenChips">
+          <button class="chip" type="button" data-when="today" aria-pressed="true" data-i18n="today"></button>
+          <button class="chip" type="button" data-when="tomorrow" aria-pressed="false" data-i18n="tomorrow"></button>
+          <button class="chip" type="button" data-when="weekend" aria-pressed="false" data-i18n="weekend"></button>
+          <button class="chip" type="button" data-when="week" aria-pressed="false" data-i18n="week"></button>
+          <button class="chip" type="button" data-when="date" aria-pressed="false" data-i18n="pick"></button>
+          <input type="date" id="pickDate" hidden aria-label="Date">
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="mapbox"><div id="map" aria-label="Map of kirtans"></div></div>
+      <div class="panel listpanel">
+        <div class="listhead">
+          <h2 id="listTitle"></h2>
+          <p id="listSub"></p>
+        </div>
+        <div class="events" id="events"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOST -->
+  <section id="view-host" hidden>
+    <div class="panel narrow">
+      <h2 data-i18n="host_title"></h2>
+      <p class="note" id="hostNote" data-i18n="host_note"></p>
+      <form id="evForm" class="evform" novalidate>
+        <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+        <div class="field full"><label class="lbl" for="f-title" data-i18n="f_title"></label><input id="f-title" maxlength="120" data-i18n-ph="f_title_ph"></div>
+        <div class="field"><label class="lbl" for="f-host" data-i18n="f_host"></label><input id="f-host" maxlength="100" data-i18n-ph="f_host_ph"></div>
+        <div class="field"><label class="lbl" for="f-venue" data-i18n="f_venue"></label><input id="f-venue" maxlength="100" data-i18n-ph="f_venue_ph"></div>
+        <div class="field full"><label class="lbl" for="f-address" data-i18n="f_address"></label>
+          <div class="near-row"><input id="f-address" maxlength="200" data-i18n-ph="f_address_ph" class="grow"><button class="btn ghost" type="button" id="f-find" data-i18n="f_find"></button></div>
+          <div id="f-geo" class="geo" role="status"></div>
+        </div>
+        <label class="check full"><input type="checkbox" id="f-home"> <span data-i18n="f_home"></span></label>
+        <div class="field"><label class="lbl" for="f-repeat" data-i18n="f_repeat"></label>
+          <select id="f-repeat"><option value="once" data-i18n="once"></option><option value="weekly" data-i18n="weekly"></option></select></div>
+        <div class="field"><label class="lbl" for="f-date" id="f-date-lbl" data-i18n="f_date"></label><input type="date" id="f-date"></div>
+        <div class="field" id="f-last-wrap" hidden><label class="lbl" for="f-last" data-i18n="f_last"></label><input type="date" id="f-last"></div>
+        <div class="field"><label class="lbl" for="f-start" data-i18n="f_start"></label><input type="time" id="f-start" value="19:00"></div>
+        <div class="field"><label class="lbl" for="f-end" data-i18n="f_end"></label><input type="time" id="f-end" value="21:00"></div>
+        <div class="field"><label class="lbl" for="f-lang" data-i18n="f_lang"></label>
+          <select id="f-lang"><option value="" data-i18n="lang_any"></option><option value="fr">Français</option><option value="en">English</option><option value="fr-en">Français / English</option></select></div>
+        <div class="field full"><label class="lbl" for="f-desc" data-i18n="f_desc"></label><textarea id="f-desc" maxlength="1000" data-i18n-ph="f_desc_ph"></textarea></div>
+        <div class="field full"><label class="lbl" for="f-contact" data-i18n="f_contact"></label><input id="f-contact" maxlength="200"></div>
+        <div class="full actions-row">
+          <button class="btn" type="submit" id="f-submit" data-i18n="f_send"></button>
+          <p class="note" id="f-msg" role="status"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="view-admin" hidden>
+    <div class="panel narrow" id="loginBox">
+      <h2 data-i18n="admin_login"></h2>
+      <form id="loginForm" class="near-row" style="margin-top:12px">
+        <input type="email" id="loginEmail" required class="grow" data-i18n-ph="admin_email" autocomplete="email">
+        <button class="btn" type="submit" data-i18n="admin_send_link"></button>
+      </form>
+      <p class="note" id="loginMsg" role="status" style="margin-top:8px"></p>
+    </div>
+    <div id="adminBox" hidden>
+      <div class="two">
+        <div class="panel">
+          <h2 data-i18n="pending"></h2>
+          <div class="queue" id="queue"></div>
+        </div>
+        <div class="panel">
+          <h2 data-i18n="live"></h2>
+          <div class="queue" id="live"></div>
+        </div>
+      </div>
+      <p style="margin-top:16px"><button class="btn ghost" id="signOut" type="button" data-i18n="admin_signout"></button></p>
+    </div>
+  </section>
+
+  <footer>
+    <span data-i18n="map_credit"></span> ·
+    <a href="?admin" id="adminLink" data-i18n="organizer"></a>
+  </footer>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
