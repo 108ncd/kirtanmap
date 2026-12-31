@@ -28,6 +28,7 @@ function applyLang(){
   $("#f-date-lbl").textContent = $("#f-repeat").value === "weekly" ? t("f_first") : t("f_date");
   if (state.admin) { $("#hostNote").textContent = t("admin_add_note"); $("#f-submit").textContent = t("f_add"); }
   updateNearLabel();
+  renderPages();
 }
 
 // ---------- helpers ----------
@@ -56,6 +57,7 @@ const state = {
 const live = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase);
 const sb = live ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
 const demo = live ? null : makeDemo();
+const demoReq = [];
 
 const api = {
   async approved(){
@@ -76,6 +78,20 @@ const api = {
   async setStatus(id, status){
     if (!live) { const e = demo.find(x => x.id === id); if (e) e.status = status; return; }
     const { error } = await sb.from("events").update({ status }).eq("id", id); if (error) throw error;
+  },
+  async inquire(rec){
+    if (!live) { demoReq.push({ ...rec, id: "r" + Date.now(), created_at: new Date().toISOString(), status: "new" }); return; }
+    const { error } = await sb.from("inquiries").insert(rec);
+    if (error) throw error;
+  },
+  async inquiries(){
+    if (!live) return demoReq.slice().reverse();
+    const { data, error } = await sb.from("inquiries").select("*").eq("status", "new").order("created_at", { ascending: false });
+    if (error) throw error; return data;
+  },
+  async inquiryDone(id){
+    if (!live) { const r = demoReq.find(x => x.id === id); if (r) r.status = "done"; return; }
+    const { error } = await sb.from("inquiries").update({ status: "done" }).eq("id", id); if (error) throw error;
   },
   async remove(id){
     if (!live) { const i = demo.findIndex(x => x.id === id); if (i >= 0) demo.splice(i, 1); return; }
@@ -294,11 +310,12 @@ $("#pickDate").addEventListener("change", e => { state.pick = e.target.value || 
 // ---------- tabs ----------
 function showTab(name){
   $$("nav [data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
-  ["find", "host", "admin"].forEach(v => $("#view-" + v).hidden = v !== name);
+  ["find", "host", "mridanga", "harmonium", "admin"].forEach(v => $("#view-" + v).hidden = v !== name);
+  if (history.replaceState) history.replaceState(null, "", location.pathname + location.search + (["host", "mridanga", "harmonium"].includes(name) ? "#" + name : ""));
   if (name === "find") setTimeout(() => map.invalidateSize(), 50);
 }
 document.querySelector("nav").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); });
-$("#langBtn").addEventListener("click", () => { lang = lang === "fr" ? "en" : "fr"; store.set("lang", lang); applyLang(); render(); if (state.admin) renderAdmin(); });
+$("#langBtn").addEventListener("click", () => { lang = lang === "fr" ? "en" : "fr"; store.set("lang", lang); applyLang(); render(); if (state.admin){ renderAdmin(); renderRequests(); } });
 
 // ---------- host form ----------
 $("#f-date").value = ymd(today());
@@ -375,7 +392,20 @@ function renderAdmin(){
     `<button class="btn danger" data-act="remove" data-id="${esc(e.id)}">${esc(t("remove"))}</button>`)).join("")
     : `<div class="empty">${esc(t("live_none"))}</div>`;
 }
-async function loadAdmin(){ state.all = await api.all(); renderAdmin(); }
+async function loadAdmin(){
+  state.all = await api.all(); renderAdmin();
+  try { state.requests = await api.inquiries(); } catch (err){ console.error(err); state.requests = []; }
+  renderRequests();
+}
+function renderRequests(){
+  const box = $("#requests"); if (!box) return;
+  const reqs = (state.requests || []).filter(r => r.status === "new");
+  box.innerHTML = reqs.length ? reqs.map(r => {
+    const when = new Date(r.created_at).toLocaleDateString(locale(), { day: "numeric", month: "short" });
+    const choice = choiceLabel(r.kind, r.choice);
+    return `<div class="qitem"><div><h3>${esc(r.name)} <span class="pill kind">${esc(t("kind_" + r.kind))}</span></h3><div class="note">${esc(choice)}${r.start_date ? " · " + esc(r.start_date) : ""} · ${esc(when)}<br><a href="mailto:${encodeURIComponent(r.email)}">${esc(r.email)}</a>${r.phone ? " · " + esc(r.phone) : ""}${r.message ? "<br>" + esc(r.message) : ""}</div></div><div class="actions"><button class="btn ghost" data-act="done" data-id="${esc(r.id)}">${esc(t("q_done"))}</button></div></div>`;
+  }).join("") : `<div class="empty">${esc(t("requests_none"))}</div>`;
+}
 $("#view-admin").addEventListener("click", async ev => {
   const b = ev.target.closest("button[data-act]"); if (!b) return;
   if (b.dataset.act === "remove" && !b.dataset.armed){ b.dataset.armed = "1"; b.textContent = t("confirm_remove"); return; }
@@ -384,6 +414,7 @@ $("#view-admin").addEventListener("click", async ev => {
     if (b.dataset.act === "approve"){ await api.setStatus(b.dataset.id, "approved"); toast(t("approved_t")); }
     if (b.dataset.act === "decline"){ await api.setStatus(b.dataset.id, "rejected"); toast(t("declined_t")); }
     if (b.dataset.act === "remove"){ await api.remove(b.dataset.id); toast(t("removed_t")); }
+    if (b.dataset.act === "done"){ await api.inquiryDone(b.dataset.id); toast(t("done_t")); }
     await loadAdmin(); await refresh();
   } catch (err){ console.error(err); toast(t("f_err")); b.disabled = false; }
 });
@@ -410,6 +441,56 @@ async function checkAdmin(){
   else { $("#loginMsg").textContent = t("admin_not"); }
 }
 
+
+// ---------- mridanga lessons and harmonium rental ----------
+function money(n){ return lang === "fr" ? `${n} $` : `$${n}`; }
+function choiceLabel(kind, c){
+  const map = kind === "harmonium"
+    ? { three_months: "h_3months", six_months: "h_6months", buy: "h_buy", other: "h_other" }
+    : { L1: "m_l1", L2: "m_l2", L3: "m_l3", L4: "m_l4", private: "m_private", videos: "m_videos", unsure: "m_unsure" };
+  if (kind === "harmonium" && c && c.includes(":")){ const [inst, len] = c.split(":"); return t("inst_" + inst) + " · " + (map[len] ? t(map[len]) : len); }
+  return map[c] ? t(map[c]) : (c || "");
+}
+function renderPages(){
+  const links = [];
+  if (CFG.MRIDANGA_VIDEOS_URL) links.push(`<a class="btn" href="${esc(CFG.MRIDANGA_VIDEOS_URL)}" target="_blank" rel="noopener">${esc(t("m_get_videos"))} ↗</a>`);
+  if (CFG.MRIDANGA_YOUTUBE_URL) links.push(`<a class="btn ghost" href="${esc(CFG.MRIDANGA_YOUTUBE_URL)}" target="_blank" rel="noopener">${esc(t("m_watch_free"))} ↗</a>`);
+  $("#m-links").innerHTML = links.join("");
+  const R = CFG.HARMONIUM_RATES || {}, notes = t("h_rate_note");
+  const offers = [["three_months", "h_3months", "h_rent"], ["six_months", "h_6months", "h_rent"]]
+    .filter(([k]) => R[k] != null).map(([k, lbl, tag]) => [k, lbl, tag, R[k]]);
+  if (CFG.HARMONIUM_BUY_PRICE != null) offers.push(["buy", "h_buy", "h_buy_short", CFG.HARMONIUM_BUY_PRICE]);
+  $("#h-rates").innerHTML = offers.map(([k, lbl, tag, price]) => `<article class="offer"><p class="kicker">${esc(t(tag))}</p><h3>${esc(t(lbl))}</h3><div class="big-price">${esc(money(price))}</div><p>${esc(notes[k] || "")}</p></article>`).join("");
+  const photos = CFG.HARMONIUM_PHOTOS || [];
+  $("#h-gallery").hidden = !photos.length;
+  $("#h-gallery").innerHTML = photos.map((src, i) => `<img src="${esc(src)}" alt="${esc(t("kind_harmonium"))} ${i + 1}" loading="lazy">`).join("");
+}
+function mailtoFor(rec){
+  const subject = `${t("kind_" + rec.kind)}: ${choiceLabel(rec.kind, rec.choice)} (${rec.name})`;
+  const body = [rec.name, rec.email, rec.phone, choiceLabel(rec.kind, rec.choice), rec.start_date, "", rec.message].filter(x => x != null).join("\n");
+  return `mailto:${CFG.CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+async function sendInquiry(ev){
+  ev.preventDefault();
+  const form = ev.target, kind = form.dataset.kind, msg = form.querySelector("[data-msg]");
+  const v = n => (form.elements[n] ? form.elements[n].value.trim() : "");
+  if (v("website")) { msg.textContent = t("q_sent"); return; } // spam trap
+  if (!v("name") || !/^\S+@\S+\.\S+$/.test(v("email"))){ msg.textContent = t("q_need"); (v("name") ? form.elements.email : form.elements.name).focus(); return; }
+  const rec = { kind, name: v("name"), email: v("email"), phone: v("phone") || null, choice: kind === "harmonium" ? [v("instrument"), v("choice")].filter(Boolean).join(":") : (v("choice") || null),
+    start_date: v("start_date") || null, message: v("message") || null, language: lang };
+  const btn = form.querySelector("button[type=submit]"); btn.disabled = true; msg.textContent = "";
+  try {
+    await api.inquire(rec);
+    toast(t("q_sent")); msg.textContent = t("q_sent"); form.reset();
+    if (state.admin) loadAdmin().catch(console.error);
+  } catch (err){
+    console.error(err);
+    msg.innerHTML = `${esc(t("q_fallback"))} <a href="${esc(mailtoFor(rec))}">${esc(t("q_mail_instead"))}</a>`;
+  } finally { btn.disabled = false; }
+}
+$("#mForm").addEventListener("submit", sendInquiry);
+$("#hForm").addEventListener("submit", sendInquiry);
+
 // ---------- boot ----------
 async function refresh(){
   try { state.events = await api.approved(); state.loadError = false; }
@@ -422,6 +503,7 @@ render();
 refresh().then(() => fitToResults(occurrences()));
 const wantsAdmin = new URLSearchParams(location.search).has("admin");
 if (wantsAdmin){ $("#tabAdmin").hidden = false; showTab("admin"); }
+else if (["host", "mridanga", "harmonium"].includes(location.hash.slice(1))) showTab(location.hash.slice(1));
 checkAdmin().catch(console.error);
 if (live) sb.auth.onAuthStateChange((evt) => { if (evt === "SIGNED_IN" && !state.admin) checkAdmin(); });
 })();

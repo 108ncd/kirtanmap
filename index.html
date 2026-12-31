@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kirtan Map</title>
-<meta name="description" content="Find kirtans near you: studios, temples and home gatherings, on a map, closest first. / Trouve un kirtan près de chez toi.">
+<meta name="description" content="Find kirtans near you, learn mridanga and rent a harmonium in Montréal. / Trouve un kirtan près de chez toi, apprends le mridanga et loue un harmonium à Montréal.">
 <meta name="theme-color" content="#F5F4F8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14121C" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23C26A00'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23fff'/%3E%3C/svg%3E">
@@ -25,6 +25,8 @@
       <nav role="tablist" aria-label="Sections">
         <button role="tab" data-tab="find" aria-selected="true" data-i18n="tab_find"></button>
         <button role="tab" data-tab="host" aria-selected="false" data-i18n="tab_host"></button>
+        <button role="tab" data-tab="mridanga" aria-selected="false" data-i18n="tab_mridanga"></button>
+        <button role="tab" data-tab="harmonium" aria-selected="false" data-i18n="tab_harmonium"></button>
         <button role="tab" data-tab="admin" aria-selected="false" id="tabAdmin" hidden><span data-i18n="tab_admin"></span> <span class="count" id="qcount" hidden>0</span></button>
       </nav>
       <button class="lang" id="langBtn" type="button" aria-label="Français / English">FR</button>
@@ -105,6 +107,126 @@
     </div>
   </section>
 
+  <!-- MRIDANGA LESSONS -->
+  <section id="view-mridanga" hidden>
+    <div class="page">
+      <div class="intro">
+        <p class="kicker" data-i18n="m_kicker"></p>
+        <h2 class="big" data-i18n="m_title"></h2>
+        <p class="lead" data-i18n="m_lead"></p>
+        <div class="links" id="m-links"></div>
+      </div>
+
+      <div class="offers">
+        <article class="offer">
+          <h3 data-i18n="m_videos"></h3>
+          <p class="price" data-i18n="m_videos_price"></p>
+          <p data-i18n="m_videos_text"></p>
+        </article>
+        <article class="offer">
+          <h3 data-i18n="m_groups"></h3>
+          <p class="price" data-i18n="m_groups_price"></p>
+          <p data-i18n="m_groups_text"></p>
+        </article>
+        <article class="offer">
+          <h3 data-i18n="m_private"></h3>
+          <p class="price" data-i18n="m_private_price"></p>
+          <p data-i18n="m_private_text"></p>
+        </article>
+      </div>
+
+      <div class="panel">
+        <h2 data-i18n="m_levels"></h2>
+        <ol class="levels">
+          <li><strong data-i18n="m_l1"></strong> <span data-i18n="m_l1_d"></span> <span class="pill">$30</span></li>
+          <li><strong data-i18n="m_l2"></strong> <span data-i18n="m_l2_d"></span> <span class="pill">$45</span></li>
+          <li><strong data-i18n="m_l3"></strong> <span data-i18n="m_l3_d"></span> <span class="pill">$45</span></li>
+          <li><strong data-i18n="m_l4"></strong> <span data-i18n="m_l4_d"></span> <span class="pill">$45</span></li>
+        </ol>
+        <p class="note" data-i18n="m_levels_note"></p>
+      </div>
+
+      <div class="panel narrow">
+        <h2 data-i18n="m_form_title"></h2>
+        <p class="note" data-i18n="m_form_note"></p>
+        <form class="evform" id="mForm" data-kind="mridanga" novalidate>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+          <div class="field"><label class="lbl" for="m-name" data-i18n="q_name"></label><input id="m-name" name="name" maxlength="100" autocomplete="name"></div>
+          <div class="field"><label class="lbl" for="m-email" data-i18n="q_email"></label><input id="m-email" name="email" type="email" maxlength="200" autocomplete="email"></div>
+          <div class="field"><label class="lbl" for="m-phone" data-i18n="q_phone"></label><input id="m-phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></div>
+          <div class="field"><label class="lbl" for="m-choice" data-i18n="m_interest"></label>
+            <select id="m-choice" name="choice">
+              <option value="L1" data-i18n="m_l1"></option>
+              <option value="L2" data-i18n="m_l2"></option>
+              <option value="L3" data-i18n="m_l3"></option>
+              <option value="L4" data-i18n="m_l4"></option>
+              <option value="private" data-i18n="m_private"></option>
+              <option value="videos" data-i18n="m_videos"></option>
+              <option value="unsure" data-i18n="m_unsure"></option>
+            </select></div>
+          <div class="field full"><label class="lbl" for="m-msg" data-i18n="q_message"></label><textarea id="m-msg" name="message" maxlength="1000" data-i18n-ph="m_msg_ph"></textarea></div>
+          <div class="full actions-row">
+            <button class="btn" type="submit" data-i18n="m_send"></button>
+            <p class="note" role="status" data-msg></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- HARMONIUM RENTAL -->
+  <section id="view-harmonium" hidden>
+    <div class="page">
+      <div class="intro">
+        <p class="kicker" data-i18n="h_kicker"></p>
+        <h2 class="big" data-i18n="h_title"></h2>
+        <p class="lead" data-i18n="h_lead"></p>
+      </div>
+
+      <div class="gallery" id="h-gallery" hidden></div>
+
+      <div class="offers" id="h-rates"></div>
+
+      <div class="panel">
+        <h2 data-i18n="h_how"></h2>
+        <ol class="steps">
+          <li data-i18n="h_step1"></li>
+          <li data-i18n="h_step2"></li>
+          <li data-i18n="h_step3"></li>
+        </ol>
+      </div>
+
+      <div class="panel narrow">
+        <h2 data-i18n="h_form_title"></h2>
+        <p class="note" data-i18n="h_form_note"></p>
+        <form class="evform" id="hForm" data-kind="harmonium" novalidate>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+          <div class="field"><label class="lbl" for="h-name" data-i18n="q_name"></label><input id="h-name" name="name" maxlength="100" autocomplete="name"></div>
+          <div class="field"><label class="lbl" for="h-email" data-i18n="q_email"></label><input id="h-email" name="email" type="email" maxlength="200" autocomplete="email"></div>
+          <div class="field"><label class="lbl" for="h-phone" data-i18n="q_phone"></label><input id="h-phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></div>
+          <div class="field"><label class="lbl" for="h-choice" data-i18n="h_length"></label>
+            <select id="h-choice" name="choice">
+              <option value="three_months" data-i18n="h_3months"></option>
+              <option value="six_months" data-i18n="h_6months"></option>
+              <option value="buy" data-i18n="h_buy"></option>
+              <option value="other" data-i18n="h_other"></option>
+            </select></div>
+          <div class="field"><label class="lbl" for="h-inst" data-i18n="h_instrument"></label>
+            <select id="h-inst" name="instrument">
+              <option value="harmonium" data-i18n="inst_harmonium"></option>
+              <option value="mridanga" data-i18n="inst_mridanga"></option>
+            </select></div>
+          <div class="field"><label class="lbl" for="h-date" data-i18n="h_start"></label><input id="h-date" name="start_date" type="date"></div>
+          <div class="field full"><label class="lbl" for="h-msg" data-i18n="q_message"></label><textarea id="h-msg" name="message" maxlength="1000" data-i18n-ph="h_msg_ph"></textarea></div>
+          <div class="full actions-row">
+            <button class="btn" type="submit" data-i18n="h_send"></button>
+            <p class="note" role="status" data-msg></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <!-- ADMIN -->
   <section id="view-admin" hidden>
     <div class="panel narrow" id="loginBox">
@@ -116,6 +238,10 @@
       <p class="note" id="loginMsg" role="status" style="margin-top:8px"></p>
     </div>
     <div id="adminBox" hidden>
+      <div class="panel" style="margin-bottom:16px">
+        <h2 data-i18n="requests"></h2>
+        <div class="queue" id="requests"></div>
+      </div>
       <div class="two">
         <div class="panel">
           <h2 data-i18n="pending"></h2>

@@ -119,3 +119,26 @@ footer{margin-top:28px;font-size:13px;color:var(--muted)}
 .you-dot{width:16px;height:16px;border-radius:50%;background:#2B6CE0;border:3px solid #fff;box-shadow:0 0 0 6px rgba(43,108,224,.25)}
 @media (prefers-color-scheme: dark){ .leaflet-tile{filter:brightness(.72) contrast(1.1) saturate(.8)} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Mridanga lessons and harmonium rental pages */
+.page{display:flex;flex-direction:column;gap:16px}
+.intro{padding:8px 0 4px;max-width:68ch}
+.kicker{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tulsi)}
+h2.big{font:700 clamp(26px,4vw,36px)/1.1 var(--display);letter-spacing:-.015em;margin:0 0 10px}
+.lead{font-size:17px;margin:0;color:var(--fg)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.links:empty{display:none}
+a.btn{text-decoration:none}
+.offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.offer{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:4px}
+.offer h3{font:700 18px/1.2 var(--display);margin:0}
+.offer .price{font:700 15px var(--display);color:var(--accent-strong);margin:0 0 4px}
+.offer p{margin:0;font-size:14px}
+.offer .big-price{font:700 34px/1 var(--display);color:var(--accent-strong);font-variant-numeric:tabular-nums}
+.offer .big-price small{font-size:15px;color:var(--muted);font-weight:500}
+.levels,.steps{margin:8px 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.levels li{padding-left:4px}
+.levels .pill{margin-left:4px;background:var(--accent-soft);color:var(--accent-strong)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r);border:1px solid var(--line);background:var(--sunk)}
+.pill.kind{background:var(--tulsi-soft);color:var(--tulsi)}
