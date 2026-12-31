@@ -504,6 +504,7 @@ refresh().then(() => fitToResults(occurrences()));
 const wantsAdmin = new URLSearchParams(location.search).has("admin");
 if (wantsAdmin){ $("#tabAdmin").hidden = false; showTab("admin"); }
 else if (["host", "mridanga", "harmonium"].includes(location.hash.slice(1))) showTab(location.hash.slice(1));
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (["host", "mridanga", "harmonium"].includes(h)) showTab(h); });
 checkAdmin().catch(console.error);
 if (live) sb.auth.onAuthStateChange((evt) => { if (evt === "SIGNED_IN" && !state.admin) checkAdmin(); });
 })();
